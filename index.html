@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>acordate chee</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anta&display=swap" rel="stylesheet">
+    <style>
+
+
+        /* Reset básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Body con imagen de fondo */
+        body {
+
+            font-family: "Anta", sans-serif;
+        font-weight: 400;
+        font-style: normal;
+
+
+            /* font-family: Arial, sans-serif; */
+
+
+
+            height: 100vh;
+            width: 100%;
+            background-image: url('/doepic.jpeg'); /* reemplazá con tu imagen */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        /* Overlay oscuro para mejorar legibilidad del texto */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            background-color: rgba(0,0,0,0.5); /* semi-transparente */
+            z-index: 1;
+        }
+
+        /* Contenedor de contenido centrado */
+        .contenido {
+            position: relative;
+            z-index: 2; /* sobre el overlay */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+            color: white;
+            padding: 0 20px;
+        }
+
+         h1 {
+         /* color: #333; */
+         margin-bottom: 10px;
+
+        font-family: "Anta", sans-serif;
+        font-weight: 400;
+        font-style: normal;
+
+        color: white;
+    text-shadow: 2px 2px 4px black;
+
+
+          }
+
+    /* Barra de pestañas */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      background-color: #ddd;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .tab-button {
+      padding: 10px 12px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .tab.active {
+      background-color: #333;
+      color: white;
+    }
+
+    .rename-btn {
+      padding: 10px;
+      border: none;
+      background: #2980b9;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .rename-btn:hover {
+      background: #3498db;
+    }
+
+    .close-btn {
+      padding: 10px;
+      border: none;
+      background: #c0392b;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .close-btn:hover {
+      background: #e74c3c;
+    }
+
+    .add-button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* Contenido de cada pestaña */
+    .tab-content {
+      display: none;
+      width: 100%;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    textarea {
+      width: 90vw;       /* 90% del ancho de la ventana */
+      max-width: 90vw;   /* no superar ese ancho */
+      height: 70vh;      /* 70% de la altura de la ventana */
+      padding: 10px;
+
+        
+            font-family: "Anta", sans-serif;
+        font-weight: 400;
+        font-style: normal;
+
+
+
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+
+
+
+      /* background-color: #fdfaf3; */
+
+        background-color: rgba(255, 255, 255, 0.3); /* blanco con 30% de opacidad */
+        color: black;
+
+
+      resize: none;
+    }
+
+
+        /* Ajuste para pantallas pequeñas */
+        @media (max-width: 768px) {
+            h1 {
+
+                font-size: 2rem;
+            }
+
+            p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+      
+</head>
+
+
+<body>
+  <div class="contenido">
+
+        <h1>📝 Acordate Chee </h1>
+
+
+        <!-- Barra de pestañas -->
+        <div class="tabs" id="tabs"></div>
+
+        <!-- Contenedor de textareas -->
+        <div id="contents"></div>
+
+        </div>
+    </div>
+
+  <script>
+    // Lista inicial de pestañas
+    let secciones = JSON.parse(localStorage.getItem("secciones")) || ["acordate", "moto"];
+
+    const tabsDiv = document.getElementById("tabs");
+    const contentsDiv = document.getElementById("contents");
+
+    // Función para crear una pestaña
+    function crearPestaña(nombre, activar = false) {
+      const tabDiv = document.createElement("div");
+      tabDiv.classList.add("tab");
+      if (activar) tabDiv.classList.add("active");
+
+      // Botón principal
+      const btn = document.createElement("button");
+      btn.textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+      btn.classList.add("tab-button");
+      btn.dataset.tab = nombre;
+      tabDiv.appendChild(btn);
+
+      // Botón renombrar (excepto "acordate")
+      if (nombre !== "acordate") {
+        const renameBtn = document.createElement("button");
+        renameBtn.textContent = "✏️";
+        renameBtn.classList.add("rename-btn");
+        tabDiv.appendChild(renameBtn);
+
+        renameBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const nuevo = prompt("Nuevo nombre para la pestaña:", nombre);
+          if (nuevo && !secciones.includes(nuevo.toLowerCase())) {
+            const cleanName = nuevo.toLowerCase().replace(/\s+/g, "-");
+
+            // Renombrar en lista de secciones
+            const idx = secciones.indexOf(nombre);
+            if (idx !== -1) secciones[idx] = cleanName;
+            localStorage.setItem("secciones", JSON.stringify(secciones));
+
+            // Renombrar en el botón
+            btn.textContent = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+            btn.dataset.tab = cleanName;
+
+            // Renombrar contenido y textarea
+            const content = document.getElementById(nombre);
+            const textarea = document.getElementById("notas-" + nombre);
+
+            const oldText = textarea.value;
+            localStorage.removeItem("notas-" + nombre);
+
+            content.id = cleanName;
+            textarea.id = "notas-" + cleanName;
+
+            localStorage.setItem("notas-" + cleanName, oldText);
+
+            btn.onclick = () => {
+              document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+              document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+              tabDiv.classList.add("active");
+              content.classList.add("active");
+            };
+          } else if (nuevo) {
+            alert("Ya existe una pestaña con ese nombre.");
+          }
+        });
+      }
+
+      // Botón cerrar (excepto en "acordate")
+      if (nombre !== "acordate") {
+        const closeBtn = document.createElement("button");
+        closeBtn.textContent = "❌";
+        closeBtn.classList.add("close-btn");
+        tabDiv.appendChild(closeBtn);
+
+        closeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (confirm(`¿Seguro que quieres borrar la pestaña "${nombre}"?`)) {
+            tabDiv.remove();
+            document.getElementById(nombre).remove();
+            secciones = secciones.filter(s => s !== nombre);
+            localStorage.setItem("secciones", JSON.stringify(secciones));
+            localStorage.removeItem("notas-" + nombre);
+
+            if (tabDiv.classList.contains("active")) {
+              const firstTab = document.querySelector(".tab");
+              if (firstTab) {
+                firstTab.classList.add("active");
+                document.getElementById(firstTab.querySelector(".tab-button").dataset.tab).classList.add("active");
+              }
+            }
+          }
+        });
+      }
+
+      // Insertar antes del "+"
+      tabsDiv.insertBefore(tabDiv, document.getElementById("addBtn"));
+
+      // Contenido
+      const content = document.createElement("div");
+      content.id = nombre;
+      content.classList.add("tab-content");
+      if (activar) content.classList.add("active");
+
+      const textarea = document.createElement("textarea");
+      textarea.id = "notas-" + nombre;
+      textarea.placeholder = "Escribe en " + nombre + "...";
+
+      textarea.value = localStorage.getItem(textarea.id) || "";
+      textarea.addEventListener("input", () => {
+        localStorage.setItem(textarea.id, textarea.value);
+      });
+
+      content.appendChild(textarea);
+      contentsDiv.appendChild(content);
+
+      // Evento abrir pestaña
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        tabDiv.classList.add("active");
+        content.classList.add("active");
+      });
+    }
+
+    // Render inicial
+    secciones.forEach((nombre, i) => crearPestaña(nombre, i === 0));
+
+    // Botón "+"
+    const addBtn = document.createElement("button");
+    addBtn.id = "addBtn";
+    addBtn.textContent = "+";
+    addBtn.classList.add("add-button");
+    tabsDiv.appendChild(addBtn);
+
+    addBtn.addEventListener("click", () => {
+      const nombre = prompt("Nombre de la nueva pestaña:");
+      if (nombre) {
+        const cleanName = nombre.toLowerCase().replace(/\s+/g, "-");
+        if (!secciones.includes(cleanName)) {
+          secciones.push(cleanName);
+          localStorage.setItem("secciones", JSON.stringify(secciones));
+          crearPestaña(cleanName, true);
+        } else {
+          alert("Ya existe una pestaña con ese nombre.");
+        }
+      }
+    });
+
+    // Service worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+
+</body>
+</html>
+
